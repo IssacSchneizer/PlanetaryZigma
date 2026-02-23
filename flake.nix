@@ -86,6 +86,7 @@
         cargo = rust-toolchain;
         rustc = rust-toolchain;
       };
+       env = inputs.zig2nix.outputs.zig-env.${system} { zig = inputs.zig2nix.outputs.packages.${system}.zig-master; };
       overlays = [
         inputs.rust-overlay.overlays.default
         (self: super: {
@@ -98,6 +99,7 @@
           # zig = zigv.bin;
           # zig = zigv.src;
           # zig = inputs.zig2nix.outputs.packages.${system}.zig.master.bin;
+          zig = env.zig;
           # zig = inputs.zig2nix.outputs.packages.${system}.zig.default.bin;
 
           # zls = (flakePackage inputs.zls "zls").overrideAttrs (old: {
