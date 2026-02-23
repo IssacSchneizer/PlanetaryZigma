@@ -59,8 +59,6 @@ pub fn init(comptime library_name: []const u8, io: std.Io) !@This() {
     var file_watcher: FileWatcher = try .init();
     try file_watcher.addFile("zig-out/lib/");
 
-    std.debug.print("PATH: {s}\n", .{lib_path.?});
-
     const dynlib: std.DynLib = try .open(lib_path.?);
     std.log.debug("PATH {s}\n", .{lib_path.?});
 
@@ -86,7 +84,24 @@ pub fn listen(self: *@This()) !bool {
 pub fn reload(self: *@This()) !void {
     std.log.debug("Reloaded dynamic lib:\nLEN: {}, PATH {s}\n", .{ self.lib_path_len, self.lib_path_buffer[0..self.lib_path_len] });
     self.dynlib.close();
-    self.dynlib = try std.DynLib.open(self.lib_path_buffer[0..self.lib_path_len]);
+
+    // const Global = struct {
+    //     var count: u32 = 0;
+    // };
+
+    // Global.count += 1;
+    // var buf = std.mem.zeroes([4096]u8);
+    const old_path = self.lib_path_buffer[0..self.lib_path_len];
+    // const path = try std.fmt.bufPrint(&buf, "zig-out/cache/{d}", .{Global.count});
+
+    // var threaded = std.Io.Threaded.init_single_threaded;
+    // const cwd = std.Io.Dir.cwd();
+    // try cwd.copyFile(old_path, cwd, path, threaded.io(), .{});
+
+    // std.debug.print("PATH: {s}\n", .{path});
+
+    // self.dynlib = try std.DynLib.open(path);
+    self.dynlib = try std.DynLib.open(old_path);
     try self.file_watcher.addFile("zig-out/lib/");
 }
 

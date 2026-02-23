@@ -170,6 +170,8 @@
           nixpkgs-old.glfw
           portaudio
           wine64
+          libGL
+          libGLU
 
           vulkan-headers
           vulkan-validation-layers
@@ -212,7 +214,7 @@
           inputsFrom = [];
           shellHook = ''
             export PROJECT_ROOT="$(pwd)"
-            export LD_LIBRARY_PATH=${pkgs.xorg.libX11}/lib:${pkgs.vulkan-loader}/lib:$LD_LIBRARY_PATH
+            export LD_LIBRARY_PATH=${pkgs.xorg.libX11}/lib:${pkgs.vulkan-loader}/lib:${pkgs.libGL}/lib:$LD_LIBRARY_PATH
 
             export CLANGD_FLAGS="--compile-commands-dir=$PROJECT_ROOT --query-driver=$(which $CXX)"
 

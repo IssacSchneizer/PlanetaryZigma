@@ -2,14 +2,20 @@ const std = @import("std");
 const System = @import("System");
 const shared = @import("shared");
 
-pub fn main(init: std.process.Init) !void {
+pub fn main(_init: std.process.Init) !void {
     std.debug.print("server\n", .{});
+
+    // var threaded = std.Io.Threaded.init_single_threaded;
+    var init = _init;
+    // init.io = threaded.io();
 
     var gpa: std.heap.DebugAllocator(.{ .verbose_log = false, .safety = true }) = .init;
     defer _ = gpa.deinit();
     var allocator = gpa.allocator();
 
-    const io = init.io;
+    var temp = init.arena.allocator();
+
+    var io = init.io;
     var server = try shared.net.address.listen(io, .{ .reuse_address = true, .mode = .stream });
     defer server.deinit(io);
 
@@ -19,22 +25,23 @@ pub fn main(init: std.process.Init) !void {
     var systemsDeinit = try system_watcher.lookup(System.DeinitSystems, "deinit");
     var systemsUpdate = try system_watcher.lookup(System.UpdateSystems, "update");
 
-    if (systemsInit(&systems, &allocator) != 0) return error.SystemsInit;
-    defer systemsDeinit(&systems, &allocator);
+    if (systemsInit(&systems, &allocator, &io) != 0) return error.SystemsInit;
+    defer systemsDeinit(&systems, &allocator, &io);
     var count: usize = 0;
 
     while (true) {
+        defer _ = init.arena.reset(.retain_capacity);
         count += 1;
 
         // std.debug.print("jello {d}\n", .{systems.number});
-        systemsUpdate(&systems, 1.0);
+        systemsUpdate(&systems, &temp, &io, 1.0);
         if (try system_watcher.listen()) {
-            systemsDeinit(&systems, &allocator);
+            // systemsDeinit(&systems, &allocator);
             try system_watcher.reload();
             systemsInit = try system_watcher.lookup(System.InitSystems, "initSystems");
             systemsDeinit = try system_watcher.lookup(System.DeinitSystems, "deinit");
             systemsUpdate = try system_watcher.lookup(System.UpdateSystems, "update");
-            if (systemsInit(&systems, &allocator) != 0) return error.SystemsInit;
+            // if (systemsInit(&systems, &allocator) != 0) return error.SystemsInit;
         }
         // const stream = try server.accept(io);
         //

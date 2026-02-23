@@ -22,12 +22,18 @@ pub fn buildClient(b: *std.Build, target: std.Build.ResolvedTarget, optimize: st
     const glfw_translate_c = b.addTranslateC(.{
         .root_source_file = glfw_headers.path("include/GLFW/glfw3.h"),
         // b.addWriteFiles().add("c.h",
-        // \\#define GLFW_INCLUDE_NONE
-        // \\#include <GLFW/glfw3.h>
+        //     \\#define GLFW_INCLUDE_NONE
+        //     \\#include <GLFW/glfw3.h>
         // ),
         .target = target,
         .optimize = optimize,
     });
+
+    const glfw_mod = glfw_translate_c.createModule();
+    // glfw_mod.linkSystemLibrary("GL", .{});
+    // glfw_mod.linkSystemLibrary("gl", .{});
+    // glfw_mod.addSystemIncludePath(.{ .cwd_relative = "/nix/store/12j7aq1hy5k61dhsr4gyp85agir17zwy-libglvnd-1.7.0-dev/include" });
+    glfw_translate_c.addSystemIncludePath(.{ .cwd_relative = "/nix/store/12j7aq1hy5k61dhsr4gyp85agir17zwy-libglvnd-1.7.0-dev/include" });
 
     const exe = b.addExecutable(.{
         .name = "client",
@@ -37,10 +43,14 @@ pub fn buildClient(b: *std.Build, target: std.Build.ResolvedTarget, optimize: st
             .optimize = optimize,
             .imports = &.{
                 .{ .name = "shared", .module = shared },
-                .{ .name = "glfw", .module = glfw_translate_c.createModule() },
+                .{ .name = "glfw", .module = glfw_mod },
             },
         }),
+        // .use_llvm = true,
     });
+    exe.is_linking_libc = true;
+    exe.root_module.linkSystemLibrary("GL", .{});
+    exe.root_module.linkSystemLibrary("gl", .{});
 
     exe.root_module.linkLibrary(b.dependency("glfw", .{ .target = target, .optimize = optimize }).artifact("glfw3"));
 
@@ -72,8 +82,12 @@ pub fn buildServer(b: *std.Build, target: std.Build.ResolvedTarget, optimize: st
                 // .{ .name = "zphy", .module = zphysics.module("root") },
             },
         }),
+        // .use_llvm = true,
         .linkage = .dynamic,
     });
+    system.is_linking_libc = true;
+    system.root_module.linkSystemLibrary("GL", .{});
+    system.root_module.linkSystemLibrary("gl", .{});
     b.installArtifact(system);
     // system.root_module.linkLibrary(zphysics.artifact("joltc"));
 
@@ -88,7 +102,11 @@ pub fn buildServer(b: *std.Build, target: std.Build.ResolvedTarget, optimize: st
                 .{ .name = "System", .module = system.root_module },
             },
         }),
+        // .use_llvm = true,
     });
+    exe.is_linking_libc = true;
+    exe.root_module.linkSystemLibrary("GL", .{});
+    exe.root_module.linkSystemLibrary("gl", .{});
 
     b.installArtifact(exe);
 
