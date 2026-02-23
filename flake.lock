@@ -206,11 +206,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1741138413,
-        "narHash": "sha256-KTfPk3/be/37Owa0pNKevWMBAAj0EUQJthG5TgwfNmU=",
+        "lastModified": 1771813822,
+        "narHash": "sha256-KzWdiMGWNKiA3XmhPYJwcbrGzTrll7xt2siAr/iEgls=",
         "owner": "Cloudef",
         "repo": "zig2nix",
-        "rev": "8c99d4c17ffbd1264279b8484e07a57c71ad8ce8",
+        "rev": "0bbad5af0a866da72c701dcb4279c3f7f93f4319",
         "type": "github"
       },
       "original": {
