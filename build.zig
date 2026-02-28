@@ -33,7 +33,7 @@ pub fn buildClient(b: *std.Build, target: std.Build.ResolvedTarget, optimize: st
     // glfw_mod.linkSystemLibrary("GL", .{});
     // glfw_mod.linkSystemLibrary("gl", .{});
     // glfw_mod.addSystemIncludePath(.{ .cwd_relative = "/nix/store/12j7aq1hy5k61dhsr4gyp85agir17zwy-libglvnd-1.7.0-dev/include" });
-    glfw_translate_c.addSystemIncludePath(.{ .cwd_relative = "/nix/store/12j7aq1hy5k61dhsr4gyp85agir17zwy-libglvnd-1.7.0-dev/include" });
+    // glfw_translate_c.addSystemIncludePath(.{ .cwd_relative = "/nix/store/12j7aq1hy5k61dhsr4gyp85agir17zwy-libglvnd-1.7.0-dev/include" });
 
     const exe = b.addExecutable(.{
         .name = "client",
